@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <meta name="app-token" content="__TOKEN__" />
+  <title>净程</title>
+  <link rel="icon" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="sider">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M24 3.5 40 9.2v13.2c0 10.2-6.7 16.6-16 20.6C14.7 39 8 32.6 8 22.4V9.2L24 3.5Z" fill="#143d2c" stroke="#3ddc97" stroke-width="2.4"/>
+          <path d="M16 24.5 21.2 30 33 17" fill="none" stroke="#3ddc97" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <strong>净程</strong>
+          <span>进程监控 · 垃圾清理</span>
+        </div>
+      </div>
+      <nav class="nav" aria-label="功能">
+        <button class="nav-btn is-on" type="button" data-view="process">进程监控</button>
+        <button class="nav-btn" type="button" data-view="clean">垃圾清理</button>
+      </nav>
+      <div class="sider-note">
+        <p>只处理本机。扫描结果和文件不会上传。</p>
+        <p id="perm-note">正在确认权限…</p>
+      </div>
+      <button id="exit-btn" class="btn ghost exit-btn" type="button">退出净程</button>
+    </aside>
+    <main>
+      <section id="view-process" class="view">
+        <header class="page-head">
+          <div>
+            <h1>进程监控</h1>
+            <p>实时查看正在运行的程序。同名进程会合并显示。系统关键进程和服务已锁定，不能从这里结束。</p>
+          </div>
+          <div class="live" id="live-label"><i class="live-dot"></i><span>正在采样</span></div>
+        </header>
+        <div class="banner" id="admin-banner" hidden>
+          当前不是管理员。高权限程序和部分系统目录可能结束不了或清不掉，可以用「管理员启动」再打开一次。
+        </div>
+        <div class="stats">
+          <article class="stat">
+            <span>CPU</span>
+            <strong id="stat-cpu">–</strong>
+            <div class="bar"><i id="bar-cpu"></i></div>
+          </article>
+          <article class="stat">
+            <span>内存</span>
+            <strong id="stat-mem">–</strong>
+            <div class="bar"><i id="bar-mem"></i></div>
+          </article>
+          <article class="stat">
+            <span>后台程序</span>
+            <strong id="stat-bg">–</strong>
+            <small id="stat-bg-sub">没有窗口、可以查看</small>
+          </article>
+          <article class="stat">
+            <span>全部进程</span>
+            <strong id="stat-all">–</strong>
+            <small id="stat-all-sub">含系统进程</small>
+          </article>
+        </div>
+        <div class="toolbar">
+          <div class="tabs" id="proc-tabs" role="tablist">
+            <button type="button" class="tab is-on" data-scope="background">后台程序</button>
+            <button type="button" class="tab" data-scope="window">正在使用</button>
+            <button type="button" class="tab" data-scope="service">系统服务</button>
+            <button type="button" class="tab" data-scope="all">全部进程</button>
+          </div>
+          <label class="search">
+            <span class="sr">搜索进程</span>
+            <input id="proc-search" type="search" placeholder="搜索名称、路径或窗口" spellcheck="false" />
+          </label>
+          <button id="pause-btn" class="btn ghost" type="button">暂停刷新</button>
+          <button id="kill-btn" class="btn danger" type="button" disabled>结束进程</button>
+        </div>
+        <div class="process-layout">
+          <div class="table-wrap" id="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="check-col"></th>
+                  <th><button type="button" data-sort="friendly">程序</button></th>
+                  <th class="num"><button type="button" data-sort="cpu">CPU</button></th>
+                  <th class="num"><button type="button" data-sort="memory">内存</button></th>
+                  <th><button type="button" data-sort="status_text">状态</button></th>
+                  <th><button type="button" data-sort="user">用户</button></th>
+                  <th>类型</th>
+                </tr>
+              </thead>
+              <tbody id="proc-body">
+                <tr><td colspan="7" class="empty">正在采样进程…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="detail" id="detail">
+            <h2>进程详情</h2>
+            <p class="muted">点一行可以查看路径、命令行和启动时间。</p>
+          </aside>
+        </div>
+      </section>
+      <section id="view-clean" class="view" hidden>
+        <header class="page-head">
+          <div>
+            <h1>垃圾清理</h1>
+            <p>按系统垃圾、浏览器缓存、应用缓存和使用痕迹分类。个人文档、下载、照片、聊天记录、书签和密码不在范围内。</p>
+          </div>
+          <div class="disk" id="disk-info"></div>
+        </header>
+        <div id="clean-stage">
+          <div class="hero">
+            <p class="muted">正在连接本机服务…</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h3 id="modal-title"></h3>
+      <div id="modal-body"></div>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="btn ghost" type="button">取消</button>
+        <button id="modal-ok" class="btn danger" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
